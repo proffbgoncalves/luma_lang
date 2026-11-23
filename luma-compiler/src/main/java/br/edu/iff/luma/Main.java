@@ -3,6 +3,9 @@
  */
 package br.edu.iff.luma;
 
+import br.edu.iff.luma.ast.AST;
+import br.edu.iff.luma.ast.ASTBuilder;
+import br.edu.iff.luma.inspecao.InspecaoVisitor;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -10,6 +13,7 @@ import org.antlr.v4.runtime.CharStream;
 import org.antlr.v4.runtime.CharStreams;
 import org.antlr.v4.runtime.CommonTokenStream;
 import org.antlr.v4.runtime.Token;
+import org.antlr.v4.runtime.tree.ParseTree;
 
 /**
  *
@@ -33,5 +37,19 @@ public class Main {
                     .getSymbolicName(token.getType());
             System.out.printf("%-18s %s%n", name, token.getText());
         }
+        
+        LumaParser parser = new LumaParser(tokens);
+        
+        ParseTree tree = parser.programa();
+        
+//        InspecaoVisitor inspecaoVisitor = new InspecaoVisitor();
+//        
+//        System.out.println("\n");
+//        
+//        inspecaoVisitor.visit(tree);
+        
+        ASTBuilder builder = new ASTBuilder();
+        
+        AST.Programa programa = (AST.Programa) builder.visit(tree);
     }
 }

@@ -1,12 +1,27 @@
-module AvaliacaoAluno;
-    const NOTA_APROVACAO: float = 6.0;
+module Aula;
+
+const limite: int = 20;
+
+var total: int;
+
+var soma: int = 0;
+
+struct teste {
+    nome: int;
+}
+
+var nome: string[10];
+
 main {
-    var nota: float = 8.5;
-    var aprovado: bool;
-    aprovado = nota >= NOTA_APROVACAO;
-    if (aprovado == true) {
-        print("Aluno aprovado");
-    } else {
-        print("Aluno reprovado");
+    total = 2 + 3 * 4;
+
+    if (total < limite) { 
+
+        print(total, "menor"); 
+
+    } else { 
+
+        print("outro"); 
+
     }
 }
