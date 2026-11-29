@@ -124,6 +124,36 @@ public class ASTBuilder extends LumaParserBaseVisitor<No>{
         
         return tipo;
     }
+
+    @Override
+    public No visitDeclaracaoFuncao(LumaParser.DeclaracaoFuncaoContext ctx) {
+        List parametros = new ArrayList();
+        
+        for (LumaParser.ParametroContext parametroCtx: ctx.listaParametros().parametro()) {
+            
+            parametros.add(new Parametro(parametroCtx.ID().getText(), (Tipo) visit(parametroCtx.tipo())));
+            
+        }
+        
+        return new Funcao(ctx.ID().getText(), parametros, (Tipo) visit(ctx.tipo()), (Bloco) visit(ctx.bloco()));
+    }
+
+    @Override
+    public No visitDeclaracaoProcedimento(LumaParser.DeclaracaoProcedimentoContext ctx) {
+        
+        List parametros = new ArrayList();
+        
+        for (LumaParser.ParametroContext parametroCtx: ctx.listaParametros().parametro()) {
+            
+            parametros.add(new Parametro(parametroCtx.ID().getText(), (Tipo) visit(parametroCtx.tipo())));
+            
+        }
+        
+        return new Procedimento(ctx.ID().getText(), parametros, (Bloco) visit(ctx.bloco()));
+    }
+    
+    
+    
     
     
     

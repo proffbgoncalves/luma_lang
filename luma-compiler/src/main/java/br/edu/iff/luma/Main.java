@@ -51,5 +51,7 @@ public class Main {
         ASTBuilder builder = new ASTBuilder();
         
         AST.Programa programa = (AST.Programa) builder.visit(tree);
+        
+        System.out.println("br.edu.iff.luma.Main.main()");
     }
 }
