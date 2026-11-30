@@ -269,12 +269,62 @@ public class ASTBuilder extends LumaParserBaseVisitor<No>{
     public No visitComandoAtribuicao(LumaParser.ComandoAtribuicaoContext ctx) {
         return new Atribuicao((Referencia) visit(ctx.referencia()), (Expressao) visit(ctx.expressao()));
     }
-    
-    
-    
-    
-    
-    
+
+    @Override
+    public No visitExpressaoRelacional(LumaParser.ExpressaoRelacionalContext ctx) {
+        System.out.println("br.edu.iff.luma.ast.ASTBuilder.visitExpressaoRelacional()");
+        
+        if (ctx.getChildCount() == 1) {
+            return visit(ctx.expressaoAditiva(0));
+        }
+        
+        return new Binaria(ctx.getChild(1).getText(), (Expressao) visit(ctx.expressaoAditiva(0)), (Expressao) visit(ctx.expressaoAditiva(1)));
+    }
+
+    @Override
+    public No visitExpressaoIgualdade(LumaParser.ExpressaoIgualdadeContext ctx) {
+        System.out.println("br.edu.iff.luma.ast.ASTBuilder.visitExpressaoIgualdade()");
+        
+        if (ctx.getChildCount() == 1) {
+            return visit(ctx.expressaoRelacional(0));
+        }
+        
+        return new Binaria(ctx.getChild(1).getText(), (Expressao) visit(ctx.expressaoRelacional(0)), (Expressao) visit(ctx.expressaoRelacional(1)));
+    }
+
+    @Override
+    public No visitExpressaoE(LumaParser.ExpressaoEContext ctx) {
+        System.out.println("br.edu.iff.luma.ast.ASTBuilder.visitExpressaoE()");
+        
+        Expressao acumulada = (Expressao) visit(ctx.expressaoIgualdade(0));
+        
+        for (int i = 1; i < ctx.expressaoIgualdade().size(); i++) {
+            String operador = ctx.getChild(2 * i - 1).getText();
+            
+            Expressao direita = (Expressao) visit(ctx.expressaoIgualdade(i));
+            
+            acumulada = new Binaria(operador, acumulada, direita);
+        }
+        
+        return acumulada;
+    }
+
+    @Override
+    public No visitExpressaoOu(LumaParser.ExpressaoOuContext ctx) {
+        System.out.println("br.edu.iff.luma.ast.ASTBuilder.visitExpressaoOu()");
+        
+        Expressao acumulada = (Expressao) visit(ctx.expressaoE(0));
+        
+        for (int i = 1; i < ctx.expressaoE().size(); i++) {
+            String operador = ctx.getChild(2 * i - 1).getText();
+            
+            Expressao direita = (Expressao) visit(ctx.expressaoE(i));
+            
+            acumulada = new Binaria(operador, acumulada, direita);
+        }
+        
+        return acumulada;
+    }
     
     
 }

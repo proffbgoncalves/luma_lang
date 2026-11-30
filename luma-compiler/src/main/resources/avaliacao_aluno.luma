@@ -12,6 +12,8 @@ var n2: float;
 
 var media: float;
 
+var situacao: bool;
+
 struct teste {
     nome: int;
 }
@@ -47,5 +49,7 @@ main {
    media = media(n1, n2);
 
    mostrar("Media: ", media);
+
+   situacao = (media == 7 or media >= 6) and n1 >= 0 and n2 >= 0;
     
 }
