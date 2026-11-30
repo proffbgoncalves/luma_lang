@@ -6,6 +6,12 @@ var total: int;
 
 var soma: int = 0;
 
+var n1: float;
+
+var n2: float;
+
+var media: float;
+
 struct teste {
     nome: int;
 }
@@ -13,23 +19,33 @@ struct teste {
 var nome: string[10];
 
 function soma(a: int, b: int) -> int {
-    return a + b;
+    return a + b - 1;
 }
 
-procedure mostrar(valor: int) {
-    print("Valor: ", valor);
+function qualquer(a: float, b: float, c: float) -> float {
+    return a * b / c * 0.7;
+}
+
+function media(n1: float, n2: float) -> float {
+    return (n1 + n2) / 2;
+}
+
+procedure mostrar(n1: float) {
+    print("Valor: ", n1);
 }
 
 main {
-    total = 2 + 3 * 4;
 
-    if (total < limite) { 
+   print("Informe nota 1: ");
+   read(n1); 
+   mostrar(n1);
 
-        print(total, "menor"); 
+   print("Informe nota 2: ");
+   read(n2); 
+   mostrar(n2);
 
-    } else { 
+   media = media(n1, n2);
 
-        print("outro"); 
-
-    }
+   mostrar("Media: ", media);
+    
 }

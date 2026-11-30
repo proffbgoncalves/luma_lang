@@ -10,6 +10,7 @@ import br.edu.iff.luma.ast.AST.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import org.antlr.v4.runtime.tree.ParseTree;
 
 /**
  *
@@ -126,30 +127,147 @@ public class ASTBuilder extends LumaParserBaseVisitor<No>{
     }
 
     @Override
-    public No visitDeclaracaoFuncao(LumaParser.DeclaracaoFuncaoContext ctx) {
+    public No visitDeclaracaoProcedimento(LumaParser.DeclaracaoProcedimentoContext ctx) {
+        System.out.println("Procedimento");
+        
         List parametros = new ArrayList();
         
-        for (LumaParser.ParametroContext parametroCtx: ctx.listaParametros().parametro()) {
-            
-            parametros.add(new Parametro(parametroCtx.ID().getText(), (Tipo) visit(parametroCtx.tipo())));
-            
+        for(LumaParser.ParametroContext parametroCtx: ctx.listaParametros().parametro()) {
+            parametros.add(visit(parametroCtx));
+        }
+        
+        return new Procedimento(ctx.ID().getText(), parametros, (Bloco) visit(ctx.bloco()));
+    }
+
+    @Override
+    public No visitDeclaracaoFuncao(LumaParser.DeclaracaoFuncaoContext ctx) {
+        System.out.println("Funcao");
+        
+        List parametros = new ArrayList();
+        
+        for(LumaParser.ParametroContext parametroCtx: ctx.listaParametros().parametro()) {
+            parametros.add(visit(parametroCtx));
         }
         
         return new Funcao(ctx.ID().getText(), parametros, (Tipo) visit(ctx.tipo()), (Bloco) visit(ctx.bloco()));
     }
 
     @Override
-    public No visitDeclaracaoProcedimento(LumaParser.DeclaracaoProcedimentoContext ctx) {
-        
-        List parametros = new ArrayList();
-        
-        for (LumaParser.ParametroContext parametroCtx: ctx.listaParametros().parametro()) {
+    public No visitParametro(LumaParser.ParametroContext ctx) {
+        return new Parametro(ctx.ID().getText(), (Tipo) visit(ctx.tipo()));
+    }
+
+    @Override
+    public No visitBloco(LumaParser.BlocoContext ctx) {
+        List comandos = new ArrayList();
+
+        for (LumaParser.ComandoContext comandoCtx: ctx.comando()) {
             
-            parametros.add(new Parametro(parametroCtx.ID().getText(), (Tipo) visit(parametroCtx.tipo())));
+            comandos.add(visit(comandoCtx));
             
         }
         
-        return new Procedimento(ctx.ID().getText(), parametros, (Bloco) visit(ctx.bloco()));
+        return new Bloco(comandos);
+    }
+
+    @Override
+    public No visitComandoReturn(LumaParser.ComandoReturnContext ctx) {
+        return new Retorno((Expressao) visit(ctx.expressao()));
+    }
+
+    @Override
+    public No visitExpressaoPrimaria(LumaParser.ExpressaoPrimariaContext ctx) {
+        if (ctx.literal() != null)
+            return visit(ctx.literal());
+        
+        if (ctx.chamada()!= null)
+            return visit(ctx.chamada());
+        
+        if (ctx.referencia()!= null)
+            return visit(ctx.referencia());
+                
+        return visit(ctx.expressao());
+    }
+
+    @Override
+    public No visitExpressaoUnaria(LumaParser.ExpressaoUnariaContext ctx) {
+        return super.visitExpressaoUnaria(ctx); // Generated from nbfs://nbhost/SystemFileSystem/Templates/Classes/Code/OverriddenMethodBody
+    }
+
+    @Override
+    public No visitExpressaoMultiplicativa(LumaParser.ExpressaoMultiplicativaContext ctx) {
+        
+        Expressao acumulada = (Expressao) visit(ctx.expressaoUnaria(0));
+        
+        for (int i = 1; i < ctx.expressaoUnaria().size(); i++) {
+            String operador = ctx.getChild(2 * i - 1).getText();
+            
+            Expressao direita = (Expressao) visit(ctx.expressaoUnaria(i));
+            
+            acumulada = new Binaria(operador, acumulada, direita);
+        }
+        
+        return acumulada;
+    }
+
+    @Override
+    public No visitExpressaoAditiva(LumaParser.ExpressaoAditivaContext ctx) {
+        
+        Expressao acumulada = (Expressao) visit(ctx.expressaoMultiplicativa(0));
+        
+        for (int i = 1; i < ctx.expressaoMultiplicativa().size(); i++) {
+            String operador = ctx.getChild(2 * i - 1).getText();
+            
+            Expressao direita = (Expressao) visit(ctx.expressaoMultiplicativa(i));
+            
+            acumulada = new Binaria(operador, acumulada, direita);
+        }
+        
+        return acumulada;
+    }
+
+    @Override
+    public No visitReferencia(LumaParser.ReferenciaContext ctx) {
+        return new Nome(ctx.ID(0).getText());
+    }
+
+    @Override
+    public No visitComandoPrint(LumaParser.ComandoPrintContext ctx) {
+        
+        List valores = new ArrayList();
+        
+        for (LumaParser.ExpressaoContext expressaoCtx: ctx.listaExpressoes().expressao()) {
+            valores.add(visit(expressaoCtx));
+        }
+        
+        return new Impressao(valores);
+    }
+
+    @Override
+    public No visitComandoRead(LumaParser.ComandoReadContext ctx) {
+        return new Leitura((Referencia) visit(ctx.referencia()));
+    }
+
+    @Override
+    public No visitChamada(LumaParser.ChamadaContext ctx) {
+        
+        List argumentos = new ArrayList();
+        
+        for (LumaParser.ExpressaoContext expressaoCtx: ctx.argumentos().expressao()) {
+            argumentos.add(visit(expressaoCtx));
+        }
+                
+        return new Chamada(ctx.ID().getText(), argumentos);
+    }
+
+    @Override
+    public No visitComandoChamada(LumaParser.ComandoChamadaContext ctx) {
+        return new ChamadaComando((Chamada) visit(ctx.chamada()));
+    }
+
+    @Override
+    public No visitComandoAtribuicao(LumaParser.ComandoAtribuicaoContext ctx) {
+        return new Atribuicao((Referencia) visit(ctx.referencia()), (Expressao) visit(ctx.expressao()));
     }
     
     
@@ -157,5 +275,6 @@ public class ASTBuilder extends LumaParserBaseVisitor<No>{
     
     
     
-       
+    
+    
 }
