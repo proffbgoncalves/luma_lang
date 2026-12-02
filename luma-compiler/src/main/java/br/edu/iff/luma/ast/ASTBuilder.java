@@ -4,6 +4,7 @@
  */
 package br.edu.iff.luma.ast;
 
+import br.edu.iff.luma.LumaLexer;
 import br.edu.iff.luma.LumaParser;
 import br.edu.iff.luma.LumaParserBaseVisitor;
 import br.edu.iff.luma.ast.AST.*;
@@ -228,7 +229,19 @@ public class ASTBuilder extends LumaParserBaseVisitor<No>{
 
     @Override
     public No visitReferencia(LumaParser.ReferenciaContext ctx) {
-        return new Nome(ctx.ID(0).getText());
+        Referencia atual = new Nome(ctx.ID(0).getText());
+        
+        for (int i = 1; i < ctx.getChildCount(); ) {
+            if (ctx.getChild(i).getText().equals("[")) {
+                atual = new Indice(atual, (Expressao) visit(ctx.getChild(i + 1)));
+                i += 3;
+            } else {
+                atual = new Campo(atual, ctx.getChild(i + 1).getText());
+                i += 2;
+            }
+        }
+        
+        return atual;
     }
 
     @Override
@@ -325,6 +338,100 @@ public class ASTBuilder extends LumaParserBaseVisitor<No>{
         
         return acumulada;
     }
+
+    @Override
+    public No visitComandoIf(LumaParser.ComandoIfContext ctx) {
+        
+        Optional<Comando> senao = Optional.<Comando>empty();
+        
+        if (ctx.comandoIf() != null) {
+            senao = Optional.<Comando>of((Comando) visit(ctx.comandoIf()));
+        } else if (ctx.bloco().size() == 2) {
+            senao = Optional.<Comando>of((Comando) visit(ctx.bloco(1)));
+        }
+        
+        return new Se((Expressao) visit(ctx.expressao()), (Bloco) visit(ctx.bloco(0)), senao);
+
+    }
+
+    @Override
+    public No visitComandoFor(LumaParser.ComandoForContext ctx) {
+        return new Para(
+                    ctx.ID().getText(), 
+                    (Expressao) visit(ctx.expressao(0)), 
+                    (Expressao) visit(ctx.expressao(1)), 
+                    (Expressao) visit(ctx.expressao(2)), 
+                    (Bloco) visit(ctx.bloco())
+        );
+    }
+
+    @Override
+    public No visitComandoRepeat(LumaParser.ComandoRepeatContext ctx) {
+        return new Repita((Bloco) visit(ctx.bloco()), (Expressao) visit(ctx.expressao()));
+    }
+
+    @Override
+    public No visitComandoWhile(LumaParser.ComandoWhileContext ctx) {
+        return new Enquanto((Expressao) visit(ctx.expressao()), (Bloco) visit(ctx.bloco()));
+    }
+
+    @Override
+    public No visitComandoContinue(LumaParser.ComandoContinueContext ctx) {
+        return new Continue();
+    }
+
+    @Override
+    public No visitComandoBreak(LumaParser.ComandoBreakContext ctx) {
+        return new Pare();
+    }
+
+    @Override
+    public No visitComandoSwitch(LumaParser.ComandoSwitchContext ctx) {
+        
+        List casos = new ArrayList();
+        
+        for (LumaParser.CasoSwitchContext casoSwitchCtx: ctx.casoSwitch()) {
+            casos.add(visit(casoSwitchCtx));
+        }
+        
+        Optional<Bloco> padrao;
+        
+        if (ctx.defaultSwitch() == null) {
+            padrao = Optional.<Bloco>empty();
+        } else {
+            padrao = Optional.<Bloco>of((Bloco) visit(ctx.defaultSwitch()));
+        }
+        
+        return new Escolha((Expressao) visit(ctx.expressao()), casos, padrao);
+    }
+
+    @Override
+    public No visitDefaultSwitch(LumaParser.DefaultSwitchContext ctx) {
+        return visit(ctx.bloco());
+    }
+
+    @Override
+    public No visitLiteralCase(LumaParser.LiteralCaseContext ctx) {
+        String categoria = LumaLexer.VOCABULARY.getSymbolicName(ctx.getStart().getType());
+        return new Literal(categoria, ctx.getText());
+    }
+
+    @Override
+    public No visitCasoSwitch(LumaParser.CasoSwitchContext ctx) {
+        return new Caso((Literal) visit(ctx.literalCase()), (Bloco) visit(ctx.bloco()));
+    }
     
     
+    
+    
+    
+    
+    
+    
+    
+    
+    
+    
+
+        
 }

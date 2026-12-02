@@ -1,55 +1,12 @@
-module Aula;
-
-const limite: int = 20;
-
-var total: int;
-
-var soma: int = 0;
-
-var n1: float;
-
-var n2: float;
-
-var media: float;
-
-var situacao: bool;
-
-struct teste {
-    nome: int;
+module Produtos;
+struct Produto {
+    codigo: int;
+    preco: float;
 }
-
-var nome: string[10];
-
-function soma(a: int, b: int) -> int {
-    return a + b - 1;
-}
-
-function qualquer(a: float, b: float, c: float) -> float {
-    return a * b / c * 0.7;
-}
-
-function media(n1: float, n2: float) -> float {
-    return (n1 + n2) / 2;
-}
-
-procedure mostrar(n1: float) {
-    print("Valor: ", n1);
-}
+var produtos: Produto[4];
 
 main {
-
-   print("Informe nota 1: ");
-   read(n1); 
-   mostrar(n1);
-
-   print("Informe nota 2: ");
-   read(n2); 
-   mostrar(n2);
-
-   media = media(n1, n2);
-
-   mostrar("Media: ", media);
-
-   situacao = (media == 7 or media >= 6) and n1 >= 0 and n2 >= 0;
-    
+    produtos[0][2].codigo = 10;
+    produtos[0].preco = 120.50;
+    print(produtos[0].preco);
 }
