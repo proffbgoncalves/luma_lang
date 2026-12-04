@@ -2,12 +2,12 @@
  * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
  * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
  */
-package br.edu.iff.luma.ast;
+package br.edu.iff.luma.analise.sintatica.ast;
 
 import br.edu.iff.luma.LumaLexer;
 import br.edu.iff.luma.LumaParser;
 import br.edu.iff.luma.LumaParserBaseVisitor;
-import br.edu.iff.luma.ast.AST.*;
+import br.edu.iff.luma.analise.sintatica.ast.AST.*;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;

@@ -3,8 +3,8 @@
  */
 package br.edu.iff.luma;
 
-import br.edu.iff.luma.ast.AST;
-import br.edu.iff.luma.ast.ASTBuilder;
+import br.edu.iff.luma.analise.sintatica.ast.AST;
+import br.edu.iff.luma.analise.sintatica.ast.ASTBuilder;
 import br.edu.iff.luma.inspecao.InspecaoVisitor;
 import java.io.IOException;
 import java.io.InputStream;

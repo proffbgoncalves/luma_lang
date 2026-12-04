@@ -1,4 +1,4 @@
-package br.edu.iff.luma.ast;
+package br.edu.iff.luma.analise.sintatica.ast;
 
 import java.util.List;
 import java.util.Optional;
